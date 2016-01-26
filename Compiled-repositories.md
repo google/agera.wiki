@@ -64,7 +64,7 @@ TODO: IMG: illustrations of sendTo/bindWith/check.
 
 To help building a modular architecture, `Repository` implements `Supplier`, and `MutableRepository` implements both `Supplier` and `Receiver`, so they can be used as operators directly in complex repositories.
 
-# Attempts and Result
+# Attempts and `Result`
 
 The functional interfaces `Supplier`, `Function` and `Merger` are defined not to throw any exceptions, but realistically, many operations may fail. To help capture the failures, Agera provides a wrapper class `Result`, which encapsulates the (either successful or failed) result of a fallible operation, or an _attempt_. Then, the attempt can be implemented as a `Supplier`, `Function` or `Merger` that returns a `Result`.
 
