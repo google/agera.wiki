@@ -1,0 +1,5 @@
+Agera uses a _push event, pull data_ model. This means that the events do not carry any data, and that an updatable is responsible for (re-) retrieving data from its data source dependency when performing self-updates, if/when necessary.
+
+In this way, the data supplying responsibility is removed from the `Observable` interface, allowing it to encapsulate simple events like a button click, a pull-to-refresh trigger, a signal to re-sync (sent to the app as a GCM message).
+
+However, observables commonly also supply data. An observable that supplies data and defines an event as a change of the supplied data is called a `Repository`. This does not change the _push event, pull data_ model: the repository notifies the registered updatables to update themselves when the data changes; and the updatables pull data from the repository when they individually react to this event. One benefit of this model is that the data 
