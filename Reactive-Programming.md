@@ -15,4 +15,3 @@ Therefore, the standard implementation of a reactive client in the Agera style c
 * Optionally manually invoke the updatable to initialize or correct any client state;
 * Wait for the updatable to be invoked by any observable, and when invoked, update the client state as necessary using data newly pulled from the data sources;
 * Unregister the updatable from the same set of observables when reaction is no longer needed.
- 
