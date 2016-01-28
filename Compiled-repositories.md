@@ -47,7 +47,7 @@ The directives that use them are:
 * `.mergeIn(Supplier, Merger)` and variants,
 which can be illustrated as follows:
 
-TODO: IMG: illustrations of getFrom/transform/mergeIn.
+![Operators](https://github.com/google/agera/blob/master/doc/images/operators.png)
 
 For advanced functionality, the data processing flow provides non-linear operations (where data goes “sideways” out of the flow, or the flow terminates) that are supported by the following interfaces:
 * `Receiver.accept(T)`: a 1-input, 0-output operator;
@@ -60,7 +60,7 @@ The directives that use them are:
 * `.check(Predicate).or…` and variants,
 which can be illustrated as follows:
 
-TODO: IMG: illustrations of sendTo/bindWith/check.
+![Side operators](https://github.com/google/agera/blob/master/doc/images/sideoperators.png)
 
 To help building a modular architecture, `Repository` implements `Supplier`, and `MutableRepository` implements both `Supplier` and `Receiver`, so they can be used as operators directly in complex repositories.
 
