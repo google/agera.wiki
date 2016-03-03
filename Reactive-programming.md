@@ -4,7 +4,7 @@ The remainder of this wiki uses the word _observable_ and _updatable_ as nouns, 
 
 # Push event, pull data
 
-Agera uses a _push event, pull data_ model. This means that the events do not carry any data, and that an updatable is responsible for (re-) retrieving data from its data source dependency when performing self-updates, if/when necessary.
+Agera uses a _push event, pull data_ model. This means that the events do not carry any data, and that an updatable is responsible for (re-) fetching data from its data source dependency when performing self-updates, if/when necessary.
 
 In this way, the data supplying responsibility is removed from the `Observable` interface, allowing it to encapsulate simple events like a button click, a pull-to-refresh trigger, a signal to re-sync (sent to the app as a GCM message), etc.
 
