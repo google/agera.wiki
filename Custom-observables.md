@@ -32,4 +32,4 @@ The custom observable implementation should simply forward all updatable registr
 
 As an extra tip, `UpdateDispatcher` is also a subtype of `Observable` and can also be used as a basic observable. Like how a mutable repository bridges the producer and consumer of data, an update dispatcher bridges the producer and consumer of events. The data producer uses the `Receiver` side of the `MutableRepository` interface to supply data, and the consumer uses the `Repository` side to watch and consume data. Likewise, the event producer uses the `Updatable` side of the `UpdateDispatcher` interface to send events, and the event consumer uses the `Observable` side to receive events.
 
-See a sample use of update dispatcher in the next page.
+See a sample use of update dispatcher in the [[next page|Incrementally-Agerifying-legacy-code]].
