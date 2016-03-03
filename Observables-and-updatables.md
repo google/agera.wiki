@@ -51,7 +51,12 @@ At the end of the UI element’s lifecycle, the updatable is deregistered from t
 
 # Threading
 
-Agera advocates explicit threading and specifies the following threading contract between an observable and its registered updatables:
-* An updatable must be registered onto an observable from a thread with an active Looper (typically the main thread, or an IntentService worker thread). The observable will use the same Looper thread to dispatch the `Updatable.update()` calls.
-* An updatable can be deregistered from any thread, but to prevent a race condition where the event is dispatched to the updatable after it is deregistered due to the Looper’s internal handling, it is recommended to deregister the updatable from the same Looper thread from which the registration took place.
-* The coder is responsible for keeping a Looper active as long as there are registered updatables depending on it. Exceptions and memory leaks caused by dead Loopers are the coder’s liability.
+Agera advocates explicit threading, and uses Loopers (available in abundance, such as the app’s main Looper and the Looper for an IntentService’s worker thread) to help define the following threading contracts.
+
+For internal activation lifecycle handling, each observable has a lifetime association with a _worker Looper_, the Looper for the thread from which the observable instance was instantiated. The observable is activated and deactivated from this worker Looper. If the observable observes other observables on activation, its internal updatable will be registered onto those upstream observables from this worker Looper thread.
+
+An updatable must be registered onto an observable from a Looper thread, which does not need to be the same thread running the observable’s worker Looper. The observable will use the same Looper thread to dispatch the `Updatable.update()` calls to this updatable.
+
+An updatable can be deregistered from any thread, but to prevent a race condition where the event is dispatched to the updatable after it is deregistered due to the Looper’s internal handling, it is recommended to deregister the updatable from the same Looper thread from which the registration took place.
+
+The coder is responsible for keeping a Looper active as long as there are observables or registered updatables depending on it. Exceptions and memory leaks caused by dead Loopers are the coder’s liability. In practice, however, there is seldom genuine need to use any Looper other than the main Looper, which will always be active.
