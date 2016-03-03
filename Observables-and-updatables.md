@@ -1,14 +1,43 @@
-As mentioned in the [[previous page|Reactive-programming]], an observable represents an event source and an updatable observes the events. An updatable is registered onto an observable using `Observable.addUpdatable(Updatable)`, and deregistered using `Observable.removeUpdatable(Updatable)`. An event is dispatched to an updatable in the form of invoking `Updatable.update()`.
+As mentioned in the [[previous page|Reactive-programming]], an observable represents an event source and an updatable observes the events. An updatable is registered onto an observable using `Observable.addUpdatable(Updatable)`, and deregistered using `Observable.removeUpdatable(Updatable)`. An event is dispatched to an updatable in the form of invoking `Updatable.update()`. An activity can observe events from an Observable like this:
+
+    public class MyUpdatableActivity extends Activity implements Updatable {
+      private Observable observable;
+      
+      @Override
+      protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        observable = new MyObservable();
+      }
+      
+      @Override
+      public void update() {
+        // Act on the event
+      }
+      
+      @Override
+      protected void onResume() {
+        super.onResume();
+        observable.addUpdatable(this);
+      }
+      
+      @Override
+      protected void onPause() {
+        super.onPause();
+        observable.removeUpdatable(this);
+      }
+    }
 
 Updatable registration and deregistration must be paired. It is illegal to add the same updatable to an observable more than once, or to remove an updatable from an observable when the former is not registered to, or already deregistered from, the latter.
 
-An observable is _active_ or _activated_, by being or becoming observed (having at least one registered updatable), and is _inactive_ or _deactivated_, by being or becoming unobserved (having no registered updatables).
+# Activation lifecycle and event chain
 
-# Event chain
+An observable is _active_ by being observed (having at least one registered updatable), and is _inactive_ by being unobserved (having no registered updatables). Phrased from another angle, an updatable is said to _activate_ an observable by registering onto that observable while it was inactive, and _deactivate_ an observable by unregistering from it while being its only observer.
 
-An observable may observe other observables further “upstream” (in the sense of an event propagation path) and translate their events into its own events. A common example is a repository whose data depends on the data supplied by other repositories. For the correct wiring, such an intermediate observable normally keeps strong references to the upstream observables, but will typically only register its internal updatable to the upstream when it itself is active, and deregister the updatable when it is deactivated. This means that the strong references in the downstream direction only exist for registered updatables. It also means that the most downstream updatables (those _not_ managed by these intermediate observables) ultimately control the activation and deactivation of all observables in an event chain.
+![](https://github.com/google/agera/raw/master/doc/images/observablelifecycle.png)
 
-TODO: image illustrating this hierarchy, with up-arrows for registration, “pulls data from”, and down-arrow for conditional references and event pushing/data flowing direction, like this:
+An observable may observe other observables further “upstream” (in the sense of an event propagation path) and translates their events into its own events. A common example is a repository whose data depends on the data supplied by other repositories. For the correct wiring, such an intermediate observable normally keeps strong references to the upstream observables, but will typically only register its internal updatable to the upstream when it itself is active, and deregister the updatable when it is deactivated. This means that the strong references in the downstream direction only exist for registered updatables. It also means that the most downstream updatables (those _not_ managed by these intermediate observables) ultimately control the activation and deactivation of all observables in an event chain.
+
+![](https://github.com/google/agera/raw/master/doc/images/downstream.png)
 
 # UI lifecycle
 
@@ -17,6 +46,8 @@ The event chain feature is most useful for building reactive architecture with a
 At the beginning of the UI element’s lifecycle, the aforementioned updatable is registered to, and therefore activates, the repository. This will connect the event chain and activate all relevant data processing flows, keeping the data and the UI up to date.
 
 At the end of the UI element’s lifecycle, the updatable is deregistered from the same repository, which, assuming no other updatables are still keeping any observable active, will lead to a cascading teardown of the event chain. If the UI element is to never become active again (due to e.g. the activity being destroyed), because there are no downstream references when the system is inactive, the UI element is free to be garbage collected, making it easy to prevent activity leaks.
+
+![](https://github.com/google/agera/raw/master/doc/images/uilifecycle.png)
 
 # Threading
 
