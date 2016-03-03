@@ -81,7 +81,7 @@ Symmetrically, an operator can also be a _recovery_ operator, which means that i
 
 # Asynchronous programming
 
-The repository must be compiled on a Looper thread (typically the main thread). The looper becomes the `worker Looper` of this repository, and all these processes are run from that Looper thread:
+The repository must be compiled on a Looper thread (typically the main thread). The looper becomes the [[worker looper|Observables-and-updatables#threading]] of this repository, and all these processes are run from that Looper thread:
 * Client updatable registration and deregistration;
 * Observing, processing and frequency-throttling the event source updates; and
 * Starting the data processing flow.
