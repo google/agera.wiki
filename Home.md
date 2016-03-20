@@ -1,3 +1,5 @@
+![Agera](https://github.com/google/agera/blob/master/doc/images/agera.png)
+
 Agera (Swedish for “to act”) is a super lightweight Android library that helps prepare data for consumption by the Android application components (such as Activities), or objects therein (such as Views), that have life-cycles in one form or another. It introduces a flavor of functional reactive programming, facilitates clear separation of the _when_, _where_ and _what_ factors of a data processing flow, and enables describing such a complex and asynchronous flow with a single expression, in near natural language.
 
 Below is an sample demonstrating some of the features of Agera. This wiki together with the javadoc, explains how each part of Agera works.
