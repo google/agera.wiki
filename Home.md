@@ -2,114 +2,75 @@ Agera (Swedish for “to act”) is a super lightweight Android library that hel
 
 Below is an sample demonstrating some of the features of Agera. This wiki together with the javadoc, explains how each part of Agera works.
 
-    public final class MainActivity extends Activity implements Updatable, Receiver<Bitmap> {
-      public static final String IMAGE_URL =
-        "http://www.gravatar.com/avatar/4df6f4fe5976df17deeea19443d4429d?s=";
-      private Repository<Result<Bitmap>> backgroundRepository;
-      private ExecutorService networkExecutor;
-      private ExecutorService decodeExecutor;
-      private ImageView imageView;
+
+    public class AgeraActivity extends Activity implements Receiver<Bitmap>, Updatable {
+      private static final ExecutorService NETWORK_EXECUTOR = newSingleThreadExecutor();
+      private static final ExecutorService DECODE_EXECUTOR = newSingleThreadExecutor();
+
+      private Repository<Result<Bitmap>> background;
+      private ImageView backgroundView;
 
       @Override
-      protected void onCreate(Bundle savedInstanceState) {
+      protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Set the content view
         setContentView(R.layout.activity_main);
 
-        imageView = (ImageView) findViewById(R.id.background);
+        // Find the background view
+        backgroundView = (ImageView) findViewById(R.id.background);
 
-        networkExecutor = newSingleThreadExecutor();
-        decodeExecutor = newSingleThreadExecutor();
-
-        TimerObservable timerObservable = new TimerObservable(2000);
-
-        Repository<Integer> sizeRepository = repositoryWithInitialValue(0)
-            .observe(timerObservable)
-            .onUpdatesPerLoop()
-            .thenTransform(new Function<Integer, Integer>() {
+        // Create a repository containing the result of a bitmap request. Initially absent, but
+        // configured to fetch the bitmap over the network based on display size.
+        background = repositoryWithInitialValue(Result.<Bitmap>absent())
+            .observe() // Optionally refresh the bitmap on events. In this case, never
+            .onUpdatesPerLoop() // Refresh per Looper thread loop. In this case, never
+            .getFrom(new Supplier<HttpRequest>() {
               @NonNull
               @Override
-              public Integer apply(@NonNull final Integer integer) {
-                return (integer + 100) % 500;
+              public HttpRequest get() {
+                DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+                int size = Math.max(displayMetrics.heightPixels, displayMetrics.widthPixels);
+                return httpGetRequest(
+                    "http://www.gravatar.com/avatar/4df6f4fe5976df17deeea19443d4429d?s=" + size)
+                    .compile();
               }
-            }).compile();
-
-        backgroundRepository = repositoryWithInitialValue(Result.<Bitmap>absent())
-            .observe(sizeRepository)
-            .onUpdatesPerLoop()
-            .getFrom(sizeRepository)
-            .transform(new Function<Integer, HttpRequest>() {
-              @NonNull
-              @Override
-              public HttpRequest apply(@NonNull final Integer size) {
-                return httpGetRequest(IMAGE_URL + size).compile();
-              }
-            })
-            .goTo(networkExecutor)
-            .attemptTransform(httpFunction()).orSkip()
-            .goTo(decodeExecutor)
+            }) // Supply an HttpRequest based on the display size
+            .goTo(NETWORK_EXECUTOR) // Change execution to the network executor
+            .attemptTransform(httpFunction())
+            .orSkip() // Make the actual http request, skip on failure
+            .goTo(DECODE_EXECUTOR) // Change execution to the decode executor
             .thenTransform(new Function<HttpResponse, Result<Bitmap>>() {
               @NonNull
               @Override
-              public Result<Bitmap> apply(@NonNull final HttpResponse response) {
-                final byte[] body = response.getBody();
+              public Result<Bitmap> apply(@NonNull HttpResponse response) {
+                byte[] body = response.getBody();
                 return absentIfNull(decodeByteArray(body, 0, body.length));
               }
-            })
-            .onDeactivation(CANCEL_FLOW)
-            .compile();
-      }
-
-      @Override
-      public void update() {
-        backgroundRepository.get().ifSucceededSendTo(this);
-      }
-
-      @Override
-      public void accept(@NonNull final Bitmap background) {
-        imageView.setImageBitmap(background);
+            }) // Decode the successful http response to the result of a bitmap, absent on failure
+            .onDeactivation(SEND_INTERRUPT) // Interrupt http request/decode on deactivation
+            .compile(); // Create the repository
       }
 
       @Override
       protected void onResume() {
         super.onResume();
-        backgroundRepository.addUpdatable(this);
+        background.addUpdatable(this); // Start listening to the repository, triggering the flow
       }
 
       @Override
       protected void onPause() {
         super.onPause();
-        backgroundRepository.removeUpdatable(this);
+        background.removeUpdatable(this); // Stop listening to the repository, deactivating it
       }
 
       @Override
-      protected void onDestroy() {
-        super.onDestroy();
-        networkExecutor.shutdown();
-        decodeExecutor.shutdown();
+      public void update() {
+        // Called as the repository is updated
+        background.get().ifSucceededSendTo(this); // If containing a valid bitmap, send to accept below
       }
 
-      private static final class TimerObservable extends BaseObservable {
-        private final int period;
-        private Timer timer;
-
-        TimerObservable(final int period) {
-          this.period = period;
-        }
-
-        @Override
-        protected void observableActivated() {
-          timer = new Timer();
-          timer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-              dispatchUpdate();
-            }
-          }, 0, period);
-        }
-
-        @Override
-        protected void observableDeactivated() {
-          timer.cancel();
-        }
+      @Override
+      public void accept(@NonNull Bitmap background) {
+        backgroundView.setImageBitmap(background); // Set the background bitmap to the background view
       }
     }
