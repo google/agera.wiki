@@ -4,7 +4,7 @@ Agera (Swedish for “to act”) is a super lightweight Android library that hel
 
 Below is an sample demonstrating some of the features of Agera. This wiki together with the javadoc, explains how each part of Agera works.
 
-
+```java
     public class AgeraActivity extends Activity implements Receiver<Bitmap>, Updatable {
       private static final ExecutorService NETWORK_EXECUTOR = newSingleThreadExecutor();
       private static final ExecutorService DECODE_EXECUTOR = newSingleThreadExecutor();
@@ -76,3 +76,4 @@ Below is an sample demonstrating some of the features of Agera. This wiki togeth
         backgroundView.setImageBitmap(background); // Set the background bitmap to the background view
       }
     }
+```
