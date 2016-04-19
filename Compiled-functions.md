@@ -10,6 +10,7 @@ The coder may want to encapsulate the first 4 steps into a `Function`, to be cal
 
 Agera provides the utility to compile a function from smaller, _reused_ operators, in the same style as a compiled repository:
 
+```java
     // For type clarity only, the following are smaller, reused operators:
     Function<String, DataBlob> urlToBlob = …;
     Function<DataBlob, List<ItemBlob>> blobToItemBlobs = …;
@@ -25,6 +26,7 @@ Agera provides the utility to compile a function from smaller, _reused_ operator
             .map(itemBlobToUiModel)
             .morph(sortByDateDesc)
             .thenLimit(5);
+```
 
 The term _reused_ means that the logic behind the operator is already required elsewhere in the code, and it takes very little work to wrap them into the operator interfaces to make them useful in the compiled function. Otherwise, if it takes more than a couple of additional `Function`/`Predicate` definitions to be able to use the function compiler, the incurred overhead (both at compile time due to the additional classes, and at runtime due to loading those classes, creating objects of them, and chaining them into a compiled function) will make it a worse choice than simply writing a custom `Function`. One golden rule the coder can consider using is that the function compiler should be used only when it results in a net reduction of lines of code (taking into account the extra operators needed).
 
