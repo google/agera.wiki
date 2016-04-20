@@ -19,6 +19,7 @@ As mentioned in the [[previous page|Reactive-programming]], an observable repres
       protected void onResume() {
         super.onResume();
         observable.addUpdatable(this);
+        update();
       }
       
       @Override
