@@ -10,7 +10,9 @@ In this way, the data supplying responsibility is removed from the `Observable` 
 
 However, observables commonly also supply data. An observable that supplies data and defines an event as a change of the supplied data is called a `Repository`. This does not change the _push event, pull data_ model: the repository notifies the registered updatables to update themselves when the data changes; and the updatables pull data from the repository when they individually react to this event. One benefit of this model is that the data consumption is separate from the event dispatch, allowing the repository to perform lazy calculation.
 
-Therefore, the standard implementation of a reactive client in the Agera style consists of the following:
+Due to the push event, pull data model and the general multi-threaded handling, an updatable may not see the full change history of a repository’s data. This is by design: in most cases (particularly for updating the app’s UI), only the latest, most up-to-date data should matter. 
+
+The standard implementation of a reactive client in the Agera style consists of the following:
 * Register an updatable to the appropriate observables that notify of events of relevance;
 * Optionally manually invoke the updatable to initialize or correct any client state;
 * Wait for the updatable to be invoked by any observable, and when invoked, update the client state as necessary using data newly pulled from the data sources;
