@@ -54,8 +54,8 @@ public class AgeraActivity extends Activity
             byte[] body = response.getBody();
             return absentIfNull(decodeByteArray(body, 0, body.length));
           }
-        }) // Decode the http response to the result of a bitmap, absent on failure
-        .onDeactivation(SEND_INTERRUPT) // Interrupt request/decode on deactivation
+        }) // Decode the response to the result of a bitmap, absent on failure
+        .onDeactivation(SEND_INTERRUPT) // Interrupt thread on deactivation
         .compile(); // Create the repository
   }
 
