@@ -13,7 +13,8 @@ A _proxy observable_ is an observable that simply passes on other observables’
 The base class `BaseObservable` has full implementation of the updatable registration, deregistration and notification adhering to the [[threading contract|Observables-and-updatables#threading]]. Subclassing it is the easiest way to create a custom observable. A subclass simply needs to call `dispatchUpdate()`, from any thread, whenever an event needs to be sent. As an example, the following class translates a View’s click event into an observable:
 
 ```java
-public class ViewClickedObservable extends BaseObservable implements View.OnClickListener {
+public class ViewClickedObservable extends BaseObservable
+    implements View.OnClickListener {
     
   @Override
   public void onClick(View v) {
