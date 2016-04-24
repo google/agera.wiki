@@ -30,8 +30,8 @@ public class AgeraActivity extends Activity
     // absent, but configured to fetch the bitmap over the network based on
     // display size.
      background = repositoryWithInitialValue(Result.<Bitmap>absent())
-        .observe() // Optionally refresh the bitmap on events. In this case, never
-        .onUpdatesPerLoop() // Refresh per Looper thread loop. In this case, never
+        .observe() // Optionally refresh the bitmap on events. In this case never
+        .onUpdatesPerLoop() // Refresh per Looper thread loop. In this case never
         .getFrom(new Supplier<HttpRequest>() {
           @NonNull
           @Override
