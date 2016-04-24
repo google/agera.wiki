@@ -5,9 +5,12 @@ Agera (Swedish for “to act”) is a super lightweight Android library that hel
 Below is an sample demonstrating some of the features of Agera. This wiki together with the javadoc, explains how each part of Agera works.
 
 ```java
-public class AgeraActivity extends Activity implements Receiver<Bitmap>, Updatable {
-  private static final ExecutorService NETWORK_EXECUTOR = newSingleThreadExecutor();
-  private static final ExecutorService DECODE_EXECUTOR = newSingleThreadExecutor();
+public class AgeraActivity extends Activity
+    implements Receiver<Bitmap>, Updatable {
+  private static final ExecutorService NETWORK_EXECUTOR =
+    newSingleThreadExecutor();
+  private static final ExecutorService DECODE_EXECUTOR =
+    newSingleThreadExecutor();
 
   private Repository<Result<Bitmap>> background;
   private ImageView backgroundView;
@@ -21,8 +24,9 @@ public class AgeraActivity extends Activity implements Receiver<Bitmap>, Updatab
     // Find the background view
     backgroundView = (ImageView) findViewById(R.id.background);
 
-    // Create a repository containing the result of a bitmap request. Initially absent, but
-    // configured to fetch the bitmap over the network based on display size.
+    // Create a repository containing the result of a bitmap request. Initially
+    // absent, but configured to fetch the bitmap over the network based on
+    // display size.
      background = repositoryWithInitialValue(Result.<Bitmap>absent())
         .observe() // Optionally refresh the bitmap on events. In this case, never
         .onUpdatesPerLoop() // Refresh per Looper thread loop. In this case, never
@@ -31,9 +35,11 @@ public class AgeraActivity extends Activity implements Receiver<Bitmap>, Updatab
           @Override
           public HttpRequest get() {
             DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
-            int size = Math.max(displayMetrics.heightPixels, displayMetrics.widthPixels);
+            int size = Math.max(displayMetrics.heightPixels,
+                displayMetrics.widthPixels);
             return httpGetRequest(
-                "http://www.gravatar.com/avatar/4df6f4fe5976df17deeea19443d4429d?s=" + size)
+                "http://www.gravatar.com/avatar/4df6f4fe5976df17deeea19443d4429d?s="
+                    + size)
                 .compile();
           }
         }) // Supply an HttpRequest based on the display size
@@ -48,32 +54,37 @@ public class AgeraActivity extends Activity implements Receiver<Bitmap>, Updatab
             byte[] body = response.getBody();
             return absentIfNull(decodeByteArray(body, 0, body.length));
           }
-        }) // Decode the successful http response to the result of a bitmap, absent on failure
-        .onDeactivation(SEND_INTERRUPT) // Interrupt http request/decode on deactivation
+        }) // Decode the http response to the result of a bitmap, absent on failure
+        .onDeactivation(SEND_INTERRUPT) // Interrupt request/decode on deactivation
         .compile(); // Create the repository
   }
 
   @Override
   protected void onResume() {
     super.onResume();
-    background.addUpdatable(this); // Start listening to the repository, triggering the flow
+    // Start listening to the repository, triggering the flow
+    background.addUpdatable(this);
   }
 
   @Override
   protected void onPause() {
     super.onPause();
-    background.removeUpdatable(this); // Stop listening to the repository, deactivating it
+    // Stop listening to the repository, deactivating it
+    background.removeUpdatable(this);
   }
 
   @Override
   public void update() {
     // Called as the repository is updated
-    background.get().ifSucceededSendTo(this); // If containing a valid bitmap, send to accept below
+
+    // If containing a valid bitmap, send to accept below
+    background.get().ifSucceededSendTo(this);
   }
 
   @Override
   public void accept(@NonNull Bitmap background) {
-    backgroundView.setImageBitmap(background); // Set the background bitmap to the background view
+    // Set the background bitmap to the background view
+    backgroundView.setImageBitmap(background);
   }
 }
 ```
