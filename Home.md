@@ -76,7 +76,6 @@ public class AgeraActivity extends Activity
   @Override
   public void update() {
     // Called as the repository is updated
-
     // If containing a valid bitmap, send to accept below
     background.get().ifSucceededSendTo(this);
   }
