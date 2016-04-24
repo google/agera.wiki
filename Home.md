@@ -8,9 +8,11 @@ Below is an sample demonstrating some of the features of Agera. This wiki togeth
 public class AgeraActivity extends Activity
     implements Receiver<Bitmap>, Updatable {
   private static final ExecutorService NETWORK_EXECUTOR =
-    newSingleThreadExecutor();
+      newSingleThreadExecutor();
   private static final ExecutorService DECODE_EXECUTOR =
-    newSingleThreadExecutor();
+      newSingleThreadExecutor();
+  private static final String BACKGROUND_BASE_URL =
+      "http://www.gravatar.com/avatar/4df6f4fe5976df17deeea19443d4429d?s=";
 
   private Repository<Result<Bitmap>> background;
   private ImageView backgroundView;
@@ -37,9 +39,7 @@ public class AgeraActivity extends Activity
             DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
             int size = Math.max(displayMetrics.heightPixels,
                 displayMetrics.widthPixels);
-            return httpGetRequest(
-                "http://www.gravatar.com/avatar/4df6f4fe5976df17deeea19443d4429d?s="
-                    + size)
+            return httpGetRequest(BACKGROUND_BASE_URL + size)
                 .compile();
           }
         }) // Supply an HttpRequest based on the display size
