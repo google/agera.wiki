@@ -1,33 +1,33 @@
 As mentioned in the [[previous page|Reactive-programming]], an observable represents an event source and an updatable observes the events. An updatable is registered onto an observable using `Observable.addUpdatable(Updatable)`, and deregistered using `Observable.removeUpdatable(Updatable)`. An event is dispatched to an updatable in the form of invoking `Updatable.update()`. An activity can observe events from an Observable like this:
 
 ```java
-    public class MyUpdatableActivity extends Activity implements Updatable {
-      private Observable observable;
+public class MyUpdatableActivity extends Activity implements Updatable {
+  private Observable observable;
+  
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    observable = new MyObservable();
+  }
+   
+  @Override
+  public void update() {
+    // Act on the event
+  }
       
-      @Override
-      protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        observable = new MyObservable();
-      }
+  @Override
+  protected void onResume() {
+    super.onResume();
+    observable.addUpdatable(this);
+    update();
+  }
       
-      @Override
-      public void update() {
-        // Act on the event
-      }
-      
-      @Override
-      protected void onResume() {
-        super.onResume();
-        observable.addUpdatable(this);
-        update();
-      }
-      
-      @Override
-      protected void onPause() {
-        super.onPause();
-        observable.removeUpdatable(this);
-      }
-    }
+  @Override
+  protected void onPause() {
+    super.onPause();
+    observable.removeUpdatable(this);
+  }
+}
 ```
 
 Updatable registration and deregistration must be paired. It is illegal to add the same updatable to an observable more than once, or to remove an updatable from an observable when the former is not registered to, or already deregistered from, the latter.
