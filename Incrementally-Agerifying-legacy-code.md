@@ -4,7 +4,7 @@ Agera introduces a code style perhaps most suited for new apps being built from 
 
 The observer pattern has many ways of implementation and not all of them can be migrated to the Agera-style observable-updatable class structure in a straightforward manner. Below is an example demonstrating one way to add the `Observable` interface on a legacy “listenable” class.
 
-The imaginary class `MyListenable` allows listeners (`Listener` interface implementations) to be added and removed via `addListener` and `removeListener`. As a demonstration of extra burden, it inherits `SomeBaseClass`. The example uses an update dispatcher to work around the single-base-class constraint, and uses an inner class `Bridge` to bridge the two eras of this class, keeping its full original API while making it Agera-observable.
+The class `MyListenable` allows listeners (`Listener` interface implementations) to be added and removed via `addListener` and `removeListener`. As a demonstration of extra burden, it inherits `SomeBaseClass`. The example uses an update dispatcher to work around the single-base-class constraint, and uses an inner class `Bridge` to bridge the two eras of this class, keeping its full original API while making it Agera-observable.
 
 ```java
 public final class MyListenable extends SomeBaseClass implements Observable {
